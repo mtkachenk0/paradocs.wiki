@@ -6,5 +6,5 @@
 - [Struct](struct)
 - [Form Objects DSL](form-objects-dsl)
 - [Documentation Generation](Documentation-Generation)
-- [Configuring Paradocs](configuration)
+- [Configuring Paradocs](custom-configuration)
 - [FAQ](faq)
