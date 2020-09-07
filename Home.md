@@ -4,6 +4,7 @@
 - [Schema](schema)
 - [Subschema](subschema)
 - [Struct](struct)
+- [Form Objects DSL](form-objects-dsl)
 - [Documentation Generation](doc-generation)
 - [Configuring Paradocs](configuration)
 - [FAQ](faq)
