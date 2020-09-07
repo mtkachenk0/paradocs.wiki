@@ -1,8 +1,8 @@
 - [Cloning schemas](#cloning-schemas)
 - [Merging schemas](#merging-schemas)
 - [Reusing nested schemas](#reusing-nested-schemas)
-- [Ignoring fields defined in the parent class](#ignoring-fields-defined-in-the-parent-class)
 - [Schema-wide policies](#schema-wide-policies)
+- [Ignoring fields defined in the parent class](#ignoring-fields-defined-in-the-parent-class)
 
 
 ## Cloning schemas
@@ -61,22 +61,6 @@ end
 new_schema = required_name_schema.merge(optional_name_schema)
 ```
 
-## #meta
-
-The `#meta` field method can be used to add custom meta data to field definitions.
-These meta data can be used later when instrospecting schemas (ie. to generate documentation or error notices).
-
-```ruby
-create_user_schema = Paradocs::Schema.new do
-  field(:name).required.type(:string).meta(label: "User's full name")
-  field(:status).options(["published", "unpublished"]).default("published")
-  field(:age).type(:integer).meta(label: "User's age")
-  field(:friends).type(:array).meta(label: "User friends").schema do
-    field(:name).type(:string).present.meta(label: "Friend full name")
-    field(:email).policy(:email).meta(label: "Friend's email")
-  end
-end
-```
 
 
 ### Reusing nested schemas
