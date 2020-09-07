@@ -3,6 +3,7 @@
 - [Reusing nested schemas](#reusing-nested-schemas)
 - [Schema-wide policies](#schema-wide-policies)
 - [Ignoring fields defined in the parent class](#ignoring-fields-defined-in-the-parent-class)
+- [Schema options](#schema-options)
 
 
 ## Cloning schemas
@@ -132,5 +133,33 @@ class UpdateUserForm < CreateUserForm
   schema.ignore(:uuid, :status) do
     # optionally add new fields here
   end
+end
+```
+
+### Schema options
+## Schema options
+
+Another way of modifying inherited schemas is by passing options.
+
+```ruby
+class CreateUserForm
+  include Paradocs::DSL
+
+  schema(default_policy: :noop) do |opts|
+    field(:name).policy(opts[:default_policy]).type(:string).required
+    field(:email).policy(opts[:default_policy).policy(:email).required
+    field(:age).type(:integer)
+  end
+
+  # etc
+end
+```
+
+The `:noop` policy does nothing. The sub-class can pass its own _default_policy_.
+
+```ruby
+class UpdateUserForm < CreateUserForm
+  # this will only run validations keys existing in the input
+  schema(default_policy: :declared)
 end
 ```
