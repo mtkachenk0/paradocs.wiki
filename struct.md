@@ -1,8 +1,11 @@
 ## Structs
 - [Overview](#overview)
 - [Errors](#errors)
-- [Nested Structs)(#nested-structs)
+- [#.new!(hash)](#newhash)
+- [Nested Structs](#nested-structs)
 - [Inheritance](#inheritance)
+- [#to_h](#to_h)
+- [Struct equality](#struct-equality)
 
 
 ### Overview
