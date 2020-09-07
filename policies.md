@@ -97,20 +97,15 @@ field(:name).declared.present
 
 The example above will check that the value is not empty, but only if the key exists. If the key doesn't exist no validations will run.
 
-### :gt
+### :gt, :gte, :lt, :lte
 
-Validate that the value is greater than a number
-
-```ruby
-field(:age).policy(:gt, 21)
-```
-
-### :lt
-
-Validate that the value is less than a number
+Compare the value with a number.
 
 ```ruby
-field(:age).policy(:lt, 21)
+field(:age).policy(:gt, 35) # strictly greater than 35
+field(:age1).policy(:lt, 11.1) # strictly less than 11.1
+field(:age2).policy(:lte, 21) # less or equal to 21 
+field(:age3).policy(:gte, 11) # greater or equal to 11
 ```
 
 ### :options
@@ -126,7 +121,7 @@ field(:status).policy(:options, ["draft", "published"])
 
 ### :length
 
-Specify value's length constraints
+Specify value's length constraints. Calls #length under the hood.
  - `min:` - The attribute cannot have less than the specified length.
  - `max`  - The attribute cannot have more than the specified length.
  - `eq`   - The attribute should be exactly equal to the specified length.
