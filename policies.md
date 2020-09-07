@@ -1,6 +1,11 @@
 # Built-in policies
 Paradocs ships with a number of built-in policies.
 
+- [Type coercions](#type-coercions)
+- [Presence policies](#presence-policies)
+- [Useful Built-In policies](#useful-built-in-policies)
+- [Custom policies](#custom-policies)
+
 ## Type coercions
 Type coercions (the `type` method) and validations (the `validate` method) are all _policies_.
 
@@ -44,7 +49,7 @@ Attempts parsing value with [Datetime.parse](http://ruby-doc.org/stdlib-2.3.1/li
 field(:expires_on).type(:datetime)
 ```
 
-## Specify field presence rules.
+## Presence policies.
 
 ### :required
 
@@ -93,7 +98,7 @@ field(:role).declared.default("admin")
 field(:created_at).declared.default( ->(key, payload, context) { DateTime.now })
 ```
 
-## Another useful built-in policies.
+## Useful built-in policies.
 
 ### :format
 
@@ -153,3 +158,141 @@ Useful for parsing comma-separated query-string parameters.
 ```ruby
 field(:status).policy(:split) # turns "pending,confirmed" into ["pending", "confirmed"]
 ```
+
+## Custom policies
+## Custom policies
+
+You can also register your own custom policy objects. A policy can be not inherited from `Paradocs::BasePolicy`, in this case it must implement the following methods: `#valid?`, `#coerce`, `#message`, `#meta_data`, `#policy_name`
+
+```ruby
+class MyPolicy < Paradocs::BasePolicy
+  # Validation error message, if invalid
+  def message
+    'is invalid'
+  end
+
+  # Whether or not to validate and coerce this value
+  # if false, no other policies will be run on the field
+  def eligible?(value, key, payload)
+    true
+  end
+
+  # Transform the value
+  def coerce(value, key, context)
+    value
+  end
+
+  # Is the value valid?
+  def validate(value, key, payload)
+    true
+  end
+
+  # merge this object into the field's meta data
+  def meta_data
+    {type: :string}
+  end
+end
+```
+
+
+You can register your policy with:
+
+```ruby
+Paradocs.policy :my_policy, MyPolicy
+```
+And then refer to it by name when declaring your schema fields
+
+```ruby
+field(:title).policy(:my_policy)
+```
+
+You can chain custom policies with other policies.
+
+```ruby
+field(:title).required.policy(:my_policy)
+```
+
+Note that you can also register instances.
+
+```ruby
+Paradocs.policy :my_policy, MyPolicy.new
+```
+
+For example, a policy that can be configured on a field-by-field basis:
+
+```ruby
+class AddJobTitle
+  def initialize(job_title)
+    @job_title = job_title
+  end
+
+  def message
+    'is invalid'
+  end
+
+  # Noop
+  def eligible?(value, key, payload)
+    true
+  end
+
+  # Add job title to value
+  def coerce(value, key, context)
+    "#{value}, #{@job_title}"
+  end
+
+  # Noop
+  def validate(value, key, payload)
+    true
+  end
+
+  def meta_data
+    {}
+  end
+end
+
+# Register it
+Paradocs.policy :job_title, AddJobTitle
+```
+
+Now you can reuse the same policy with different configuration
+
+```ruby
+manager_schema = Paradocs::Schema.new do
+  field(:name).type(:string).policy(:job_title, "manager")
+end
+
+cto_schema = Paradocs::Schema.new do
+  field(:name).type(:string).policy(:job_title, "CTO")
+end
+
+manager_schema.resolve(name: "Joe Bloggs").output # => {name: "Joe Bloggs, manager"}
+cto_schema.resolve(name: "Joe Bloggs").output # => {name: "Joe Bloggs, CTO"}
+```
+
+## Custom policies, short version
+
+For simple policies that don't need all policy methods, you can:
+
+```ruby
+Paradocs.policy :cto_job_title do
+  coerce do |value, key, context|
+    "#{value}, CTO"
+  end
+end
+
+# use it
+cto_schema = Paradocs::Schema.new do
+  field(:name).type(:string).policy(:cto_job_title)
+end
+```
+
+```ruby
+Paradocs.policy :over_21_and_under_25 do
+  coerce do |age, key, context|
+    age.to_i
+  end
+
+  validate do |age, key, context|
+    age > 21 && age < 25
+  end
+end
