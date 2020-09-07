@@ -1,8 +1,8 @@
-## Built-in policies
-
-Type coercions (the `type` method) and validations (the `validate` method) are all _policies_.
-
+# Built-in policies
 Paradocs ships with a number of built-in policies.
+
+## Type coercions
+Type coercions (the `type` method) and validations (the `validate` method) are all _policies_.
 
 ### :string
 
@@ -44,21 +44,7 @@ Attempts parsing value with [Datetime.parse](http://ruby-doc.org/stdlib-2.3.1/li
 field(:expires_on).type(:datetime)
 ```
 
-### :format
-
-Check value against custom regexp
-
-```ruby
-field(:salutation).policy(:format, /^Mr\/s/)
-# optional custom error message
-field(:salutation).policy(:format, /^Mr\/s\./, "must start with Mr/s.")
-```
-
-### :email
-
-```ruby
-field(:business_email).policy(:email)
-```
+## Specify field presence rules.
 
 ### :required
 
@@ -71,7 +57,7 @@ field(:name).required
 field(:name).policy(:required)
 ```
 
-Note that _required_ does not validate that the value is not empty. Use _present_ for that.
+Note that `:required` policy does not validate that the value is not empty. Use `:present` for that.
 
 ### :present
 
@@ -94,8 +80,36 @@ This is useful when chained to other validations. For example:
 ```ruby
 field(:name).declared.present
 ```
-
 The example above will check that the value is not empty, but only if the key exists. If the key doesn't exist no validations will run.
+
+### :default 
+
+- `:default` policy is invoked when there are no field presence policies defined or used either `:required` or `:declared` policies.
+- `:default` policy is invoked when value is nil or empty
+- `:default` policy can be a proc. Proc receives the following arguments: `key, the whole payload, validation context`
+
+```ruby
+field(:role).declared.default("admin")
+field(:created_at).declared.default( ->(key, payload, context) { DateTime.now })
+```
+
+## Another useful built-in policies.
+
+### :format
+
+Check value against custom regexp
+
+```ruby
+field(:salutation).policy(:format, /^Mr\/s/)
+# optional custom error message
+field(:salutation).policy(:format, /^Mr\/s\./, "must start with Mr/s.")
+```
+
+### :email
+
+```ruby
+field(:business_email).policy(:email)
+```
 
 ### :gt, :gte, :lt, :lte
 
