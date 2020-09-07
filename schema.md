@@ -1,3 +1,10 @@
+- [Cloning schemas](#cloning-schemas)
+- [Merging schemas](#merging-schemas)
+- [Reusing nested schemas](#reusing-nested-schemas)
+- [Ignoring fields defined in the parent class](#ignoring-fields-defined-in-the-parent-class)
+- [Schema-wide policies](#schema-wide-policies)
+
+
 ## Cloning schemas
 
 The `#clone` method returns a new instance of a schema with all field definitions copied over.
