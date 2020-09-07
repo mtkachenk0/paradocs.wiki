@@ -5,6 +5,6 @@
 - [Subschema](subschema)
 - [Struct](struct)
 - [Form Objects DSL](form-objects-dsl)
-- [Documentation Generation](doc-generation)
+- [Documentation Generation](Documentation-Generation)
 - [Configuring Paradocs](configuration)
 - [FAQ](faq)
